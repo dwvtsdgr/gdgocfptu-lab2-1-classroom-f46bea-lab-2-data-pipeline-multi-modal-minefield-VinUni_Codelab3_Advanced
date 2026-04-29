@@ -35,6 +35,9 @@ def process_sales_csv(file_path):
             if price_clean:
                 try:
                     price_value = float(price_clean)
+                    # Apply negative sign if detected but not preserved in the cleaned value
+                    if is_negative and price_value is not None and price_value > 0:
+                        price_value = -price_value
                 except ValueError:
                     price_value = None
         
