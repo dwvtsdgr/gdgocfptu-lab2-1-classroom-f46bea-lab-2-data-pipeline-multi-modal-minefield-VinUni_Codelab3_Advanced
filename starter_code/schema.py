@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import Optional, List
+from typing import Optional, List, Any
 from datetime import datetime
 
 # ==========================================
@@ -20,3 +20,6 @@ class UnifiedDocument(BaseModel):
     
     # You might want a dict for source-specific metadata
     source_metadata: dict = Field(default_factory=dict)
+    
+    class Config:
+        arbitrary_types_allowed = True

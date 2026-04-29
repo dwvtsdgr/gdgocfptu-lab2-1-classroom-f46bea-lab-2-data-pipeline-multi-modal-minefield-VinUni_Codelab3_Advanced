@@ -35,17 +35,59 @@ def main():
     output_path = os.path.join(os.path.dirname(SCRIPT_DIR), "processed_knowledge_base.json")
     # ----------------------------------------------
 
-    # TODO: Call each processing function (extract_pdf_data, clean_transcript, etc.)
-    # TODO: Run quality gates (run_quality_gate) before adding to final_kb
-    # TODO: Save final_kb to output_path using json.dump
+    # Process PDF
+    print("Processing PDF...")
+    pdf_doc = extract_pdf_data(pdf_path)
+    if pdf_doc and run_quality_gate(pdf_doc):
+        final_kb.append(pdf_doc)
+        print(f"  ✓ PDF processed successfully")
+    else:
+        print(f"  ✗ PDF processing failed or did not pass quality gate")
     
-    # Example:
-    # doc = extract_pdf_data(pdf_path)
-    # if doc and run_quality_gate(doc):
-    #     final_kb.append(doc)
+    # Process Transcript
+    print("Processing Transcript...")
+    transcript_doc = clean_transcript(trans_path)
+    if transcript_doc and run_quality_gate(transcript_doc):
+        final_kb.append(transcript_doc)
+        print(f"  ✓ Transcript processed successfully")
+    else:
+        print(f"  ✗ Transcript processing failed or did not pass quality gate")
+    
+    # Process HTML
+    print("Processing HTML...")
+    html_docs = parse_html_catalog(html_path)
+    for doc in html_docs:
+        if run_quality_gate(doc):
+            final_kb.append(doc)
+    print(f"  ✓ HTML processed {len(html_docs)} products")
+    
+    # Process CSV
+    print("Processing CSV...")
+    csv_docs = process_sales_csv(csv_path)
+    for doc in csv_docs:
+        if run_quality_gate(doc):
+            final_kb.append(doc)
+    print(f"  ✓ CSV processed {len(csv_docs)} records")
+    
+    # Process Legacy Code
+    print("Processing Legacy Code...")
+    code_doc = extract_logic_from_code(code_path)
+    if code_doc and run_quality_gate(code_doc):
+        final_kb.append(code_doc)
+        print(f"  ✓ Legacy code processed successfully")
+    else:
+        print(f"  ✗ Legacy code processing failed or did not pass quality gate")
+
+    # Save final knowledge base
+    try:
+        with open(output_path, 'w', encoding='utf-8') as f:
+            json.dump(final_kb, f, indent=2, ensure_ascii=False, default=str)
+        print(f"\n✓ Successfully saved {len(final_kb)} documents to {output_path}")
+    except Exception as e:
+        print(f"Error saving output: {e}")
 
     end_time = time.time()
-    print(f"Pipeline finished in {end_time - start_time:.2f} seconds.")
+    print(f"\nPipeline finished in {end_time - start_time:.2f} seconds.")
     print(f"Total valid documents stored: {len(final_kb)}")
 
 
