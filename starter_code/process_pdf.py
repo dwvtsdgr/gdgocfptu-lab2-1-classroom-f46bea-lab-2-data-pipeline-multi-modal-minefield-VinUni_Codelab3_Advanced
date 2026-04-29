@@ -40,6 +40,12 @@ def extract_pdf_data(file_path):
             time.sleep(2)
             pdf_file = genai.get_file(pdf_file.name)
         
+        # Delete the uploaded file from Gemini servers after processing to avoid storage quota issues
+        try:
+            genai.delete_file(pdf_file.name)
+        except Exception as delete_error:
+            print(f"Warning: Could not delete uploaded file: {delete_error}")
+        
         # Extract structured data
         response = model.generate_content([
             pdf_file, 

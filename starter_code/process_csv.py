@@ -28,8 +28,10 @@ def process_sales_csv(file_path):
         elif price_raw.lower() == 'five dollars':
             price_value = 5.0
         else:
-            # Remove $ and other non-numeric chars except digits and decimal point
-            price_clean = re.sub(r'[^\d.]', '', price_raw)
+            # Check for negative sign before cleaning
+            is_negative = '-' in price_raw
+            # Remove $ and other non-numeric chars except digits, decimal point, and minus sign
+            price_clean = re.sub(r'[^\d.-]', '', price_raw)
             if price_clean:
                 try:
                     price_value = float(price_clean)
@@ -74,6 +76,15 @@ def process_sales_csv(file_path):
         if pd.isna(stock_qty):
             stock_qty = None
         
+        # Safely convert stock_quantity to int
+        stock_quantity_value = None
+        if stock_qty is not None and not pd.isna(stock_qty):
+            try:
+                stock_quantity_value = int(stock_qty)
+            except (ValueError, TypeError):
+                # Handle non-numeric strings like "Out of stock"
+                stock_quantity_value = None
+        
         results.append({
             "document_id": f"csv-{int(row['id']):03d}",
             "content": content,
@@ -89,7 +100,7 @@ def process_sales_csv(file_path):
                 "date_of_sale_raw": date_raw,
                 "date_of_sale_normalized": date_normalized,
                 "seller_id": str(row.get('seller_id', '')),
-                "stock_quantity": int(stock_qty) if stock_qty is not None and not pd.isna(stock_qty) else None
+                "stock_quantity": stock_quantity_value
             }
         })
     
